@@ -9,6 +9,7 @@ const navigation: { to: string; label: string; icon: IconName }[] = [
   { to: '/assessment', label: 'Knowledge check', icon: 'book' },
   { to: '/recommendations', label: 'For you', icon: 'spark' },
   { to: '/resources', label: 'Explore resources', icon: 'search' },
+  { to: '/lab', label: 'Decision Lab', icon: 'shield' },
 ]
 export function AppShell() {
   const { pathname } = useLocation()
