@@ -12,6 +12,9 @@ const destinations = new Set([
   '/assessment',
   '/recommendations',
   '/resources',
+  '/resources?topic=budgeting',
+  '/resources?topic=credit',
+  '/resources?topic=saving',
 ])
 
 export function AuthPage({ register = false }: { register?: boolean }) {

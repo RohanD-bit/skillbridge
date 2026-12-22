@@ -1,3 +1,4 @@
+import { focusTopic } from '../lab/insights'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadStudentPreferences } from '../onboarding/profile-preferences'
 import { loadResources } from '../resources/catalog'
@@ -11,6 +12,7 @@ import type { Recommendation } from './ranking'
 
 export class RecommendationError extends Error {}
 export interface RecommendationData {
+  labTopic?: ReturnType<typeof focusTopic>
   studentId: string
   recommendations: Recommendation[]
   profileMissing: boolean
@@ -65,6 +67,7 @@ export async function loadRecommendations(
     ).length
     return {
       studentId,
+      labTopic: focusTopic(topicKnowledgeGaps(topicScores)),
       recommendations: rankResources(resources, profile, topicScores),
       profileMissing: profile === null,
       experienceMissing: !experienceLevel(profile?.experience_level),

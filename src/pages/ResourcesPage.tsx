@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import { PageIntro } from '../components/PageIntro'
 import { Icon } from '../components/Icon'
@@ -17,6 +17,8 @@ import {
 import type { LearningResource, ResourceFilters } from '../resources/catalog'
 
 export function ResourcesPage() {
+  const [params] = useSearchParams()
+  const topic = params.get('topic') ?? ''
   const auth = useAuth()
   return (
     <>
@@ -48,7 +50,10 @@ export function ResourcesPage() {
           </button>
         </div>
       ) : auth.user ? (
-        <ResourceCatalog key={auth.user.id} />
+        <ResourceCatalog
+          key={auth.user.id + ':' + topic}
+          topic={Object.hasOwn(resourceTopics, topic) ? topic : ''}
+        />
       ) : (
         <section className="card max-w-2xl" aria-labelledby="library-sign-in">
           <h2 id="library-sign-in" className="text-xl font-semibold">
@@ -59,7 +64,11 @@ export function ResourcesPage() {
           </p>
           <Link
             to="/login"
-            state={{ from: '/resources' }}
+            state={{
+              from: Object.hasOwn(resourceTopics, topic)
+                ? '/resources?topic=' + topic
+                : '/resources',
+            }}
             className="button mt-5 inline-block"
           >
             Sign in to explore resources
@@ -75,10 +84,13 @@ type CatalogState =
   | { phase: 'error'; message: string }
   | { phase: 'ready'; resources: LearningResource[] }
 
-function ResourceCatalog() {
+function ResourceCatalog({ topic }: { topic: string }) {
   const [state, setState] = useState<CatalogState>({ phase: 'loading' })
   const [attempt, setAttempt] = useState(0)
-  const [filters, setFilters] = useState<ResourceFilters>({ ...emptyFilters })
+  const [filters, setFilters] = useState<ResourceFilters>({
+    ...emptyFilters,
+    topic,
+  })
   useEffect(() => {
     const controller = new AbortController()
     let current = true

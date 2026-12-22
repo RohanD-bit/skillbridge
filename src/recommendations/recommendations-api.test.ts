@@ -74,6 +74,7 @@ describe('recommendation data integration', () => {
     const cancellation = signal()
     const result = await loadRecommendations(db.client, cancellation)
     expect(result.studentId).toBe('verified-student')
+    expect(result.labTopic).toBe('budgeting')
     expect(result.recommendations).toHaveLength(5)
     expect(result.recommendations[0].title).toBe('Budgeting basics')
     expect(result.assessmentStatus).toBe('complete')
@@ -269,6 +270,7 @@ describe('recommendation data integration', () => {
     db.results.assessment_attempts.data = null
     const result = await loadRecommendations(db.client, signal())
     expect(result.studentId).toBe('new-verified-student')
+    expect(result.labTopic).toBeUndefined()
     expect(
       db.queries.get('student_profiles')?.eq,
     ).toHaveBeenCalledExactlyOnceWith('id', 'new-verified-student')

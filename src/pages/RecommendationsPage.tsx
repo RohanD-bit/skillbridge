@@ -1,3 +1,5 @@
+import { practice } from '../lab/insights'
+import { scenarios } from '../lab/scenarios'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
@@ -128,6 +130,23 @@ function RecommendationWorkspace({ studentId }: { studentId: string }) {
         </div>
       ) : (
         <>
+          {state.data.labTopic && (
+            <section className="card mb-6">
+              <h2 className="font-bold">Practice your next skill</h2>
+              <p>
+                Your latest check showed a gap in {state.data.labTopic}.{' '}
+                {state.data.labTopic === 'investing'
+                  ? 'Explore why short deadlines matter when choosing between saving and investing.'
+                  : 'Try a four-week budget with fictional money.'}
+              </p>
+              <Link
+                className="font-semibold underline"
+                to={'/lab?scenario=' + practice[state.data.labTopic]}
+              >
+                Try {scenarios[practice[state.data.labTopic]].title}
+              </Link>
+            </section>
+          )}
           <section
             className="card mb-6"
             aria-labelledby="recommendation-method"
