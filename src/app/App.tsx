@@ -9,7 +9,7 @@ import { ResourcesPage } from '../pages/ResourcesPage'
 import { RecommendationsPage } from '../pages/RecommendationsPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { RequireAuth } from '../auth/RequireAuth'
-const Lab = lazy(() => import('../pages/LabPage'))
+const Lab = lazy(() => import('../pages/LabRoute'))
 export function App() {
   const [params] = useSearchParams()
   const initial = Number(params.get('scenario'))
@@ -29,7 +29,11 @@ export function App() {
           path="lab"
           element={
             <Suspense fallback={<p role="status">Loading lab…</p>}>
-              <Lab key={String(initial)} initial={initial} />
+              <Lab
+                explicit={params.has('scenario')}
+                key={params.get('scenario') ?? 'latest'}
+                initial={initial}
+              />
             </Suspense>
           }
         />

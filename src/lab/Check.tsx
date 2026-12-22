@@ -1,5 +1,5 @@
-import { emptyAnswers, type Answers } from './insights'
-import { useState } from 'react'
+import { type Answers } from './insights'
+import { score } from './storage'
 import { scenarios } from './scenarios'
 const concepts: [string, string, string, string][] = [
   [
@@ -74,13 +74,16 @@ export function Check({
   before,
   setBefore,
   after,
+  answers,
+  setAnswers,
 }: {
   scenario: number
   before: Answers
   setBefore: (a: Answers) => void
   after: boolean
+  answers: Answers
+  setAnswers: (a: Answers) => void
 }) {
-  const [answers, setAnswers] = useState(emptyAnswers)
   const current = after ? answers : before
   const [q, a, b, why] = concepts[scenario]
   const questions = [
@@ -104,12 +107,9 @@ export function Check({
       key: after ? 1 : 0,
     },
   ]
-  const score = (values: Answers, post: boolean) =>
-    values.filter((v, i) => v === [scenario % 2, post ? 0 : 1, post ? 1 : 0][i])
-      .length
   const ready = after && !answers.includes(null)
-  const baseline = score(before, false),
-    final = score(answers, true)
+  const baseline = score(scenario, before, false),
+    final = score(scenario, answers, true)
   return (
     <details open={after} className="card mt-5">
       <summary className="cursor-pointer font-semibold">
@@ -117,7 +117,7 @@ export function Check({
         (optional)
       </summary>
       <p className="my-2 text-sm text-muted">
-        {scenarios[scenario].title} · Answers stay on this page.{' '}
+        {scenarios[scenario].title} · Use fictional information only.{' '}
         {after ? '' : 'Finish before submitting week 1 to compare scores.'}
       </p>
       {questions.map(({ q, a, b, why, key }, i) => (

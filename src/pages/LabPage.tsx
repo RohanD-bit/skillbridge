@@ -1,3 +1,4 @@
+import type { AccountLab, Progress } from '../lab/storage'
 import { emptyAnswers } from '../lab/insights'
 import { compare, metrics } from '../lab/insights'
 import { Check } from '../lab/Check'
@@ -417,12 +418,36 @@ function Explore({
   )
 }
 
-export default function LabPage({ initial = 0 }: { initial?: number }) {
-  const [before, setBefore] = useState(emptyAnswers)
+export default function LabPage({
+  initial = 0,
+  account,
+}: {
+  initial?: number
+  account?: AccountLab
+}) {
+  const [before, setBefore] = useState(
+    account?.current.before ?? emptyAnswers(),
+  )
+  const [after, setAfter] = useState(account?.current.after ?? emptyAnswers())
+  const [note, setNote] = useState(account?.current.note ?? '')
+  function persist(change: Partial<Progress>) {
+    account?.save({
+      scenario,
+      history,
+      before,
+      after,
+      note: account.current.note,
+      ...change,
+    })
+  }
   const [scenario, setScenario] = useState(scenarios[initial] ? initial : 0)
   const { weeks, title, intro, repair } = scenarios[scenario]
-  const [history, setHistory] = useState<Decision[]>([])
-  const [previous, setPrevious] = useState<Simulation>()
+  const [history, setHistory] = useState<Decision[]>(
+    account?.current.history ?? [],
+  )
+  const [previous, setPrevious] = useState<Simulation | undefined>(() =>
+    account?.previous ? simulate(weeks, account.previous.history) : undefined,
+  )
   const [fields, setFields] = useState(blank)
   const heading = useRef<HTMLHeadingElement>(null)
   const run = simulate(weeks, history)
@@ -434,11 +459,15 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
   function advance(next: Decision[]) {
     setFields(blank)
     setHistory(next)
-    if (!next.length) setBefore(emptyAnswers())
+    if (!next.length) {
+      setBefore(emptyAnswers())
+      setAfter(emptyAnswers())
+      setNote('')
+    } else persist({ history: next })
     requestAnimationFrame(() => heading.current?.focus())
   }
   return (
-    <div className="mx-auto max-w-5xl">
+    <fieldset className="mx-auto min-w-0 max-w-5xl" disabled={account?.busy}>
       <p className="eyebrow">Financial Decision Lab</p>
       <h1
         ref={heading}
@@ -453,13 +482,14 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
           the next paycheck.
         </p>
       )}
-      {!history.length && !previous ? (
+      {!history.length && (!previous || account) ? (
         <label className="field-label mt-4">
           Practice scenario
           <select
             className="field"
             value={scenario}
             onChange={(e) => {
+              if (account) return account.start(Number(e.target.value))
               setScenario(Number(e.target.value))
               setBefore(emptyAnswers())
               setFields(blank)
@@ -480,7 +510,15 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
           key={scenario + String(run.complete)}
           scenario={scenario}
           before={before}
-          setBefore={setBefore}
+          setBefore={(a) => {
+            setBefore(a)
+            persist({ before: a })
+          }}
+          answers={after}
+          setAnswers={(a) => {
+            setAfter(a)
+            persist({ after: a })
+          }}
           after={run.complete}
         />
       )}
@@ -629,6 +667,7 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
           <button
             className="button mt-5"
             onClick={() => {
+              if (account) return account.start(scenario)
               setPrevious(run)
               advance([])
             }}
@@ -652,21 +691,42 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
           <label className="field-label mt-4">
             What will you try next time? (optional)
             <textarea
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
               className="field"
               placeholder="I’ll keep more cash available in week…"
             />
           </label>
           <p className="mt-1 text-sm text-muted">
-            Your note clears when you start another run.
+            {account
+              ? 'Only save notes you want stored in your account. Avoid personal details.'
+              : 'Your note clears when you start another run.'}
           </p>
+          {account && (
+            <button
+              className="button mt-3 mr-4"
+              disabled={note === account.current.note}
+              onClick={() => persist({ note })}
+            >
+              {note === account.current.note && note
+                ? 'Reflection saved'
+                : !note && account.current.note
+                  ? 'Delete saved reflection'
+                  : 'Save reflection'}
+            </button>
+          )}
           <button
             className="mt-5 font-semibold underline"
             onClick={() => {
+              if (account) return account.start(scenario)
               setPrevious(undefined)
               advance([])
             }}
           >
-            Clear results and choose a scenario
+            {account
+              ? 'Choose a new scenario'
+              : 'Clear results and choose a scenario'}
           </button>
         </section>
       )}
@@ -675,8 +735,11 @@ export default function LabPage({ initial = 0 }: { initial?: number }) {
         <Ledger title="Previous breakdown" run={previous} />
       )}
       <p className="mt-6 text-xs text-muted">
-        Fictional money only. Leaving or refreshing this page clears your runs.
+        Fictional money only.{' '}
+        {account
+          ? 'Completed weeks and quiz answers save to your account.'
+          : 'Leaving or refreshing this page clears your runs.'}
       </p>
-    </div>
+    </fieldset>
   )
 }
