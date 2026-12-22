@@ -217,13 +217,6 @@ function Workspace({
             })}
           </div>
         </details>
-        <button
-          className="mt-3 underline"
-          disabled={!!pending}
-          onClick={() => start(current.scenario)}
-        >
-          Start a new run
-        </button>
       </div>
       <LabPage
         key={current.id}
@@ -233,6 +226,11 @@ function Workspace({
           previous,
           busy: !!pending,
           start,
+          choose: (n) =>
+            setCurrent(
+              runs.find((r) => r.scenario === n && r.history.length < 4) ??
+                fresh(n),
+            ),
           save: (data) => void write({ data, request: crypto.randomUUID() }),
         }}
       />

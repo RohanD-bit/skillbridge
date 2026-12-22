@@ -73,7 +73,7 @@ it('compares the timing of two purchases using completed runs', () => {
 
 it('explains the exact gap and preserves the scenario on replay', async () => {
   render(<LabPage />)
-  enter(/Practice scenario/, '1')
+  enter(/Choose a scenario/, '1')
   enter(/Deposit/, '115')
   finish()
   finish()
@@ -94,17 +94,20 @@ it('explains the exact gap and preserves the scenario on replay', async () => {
       document.activeElement,
     ),
   )
-  expect(screen.queryByRole('combobox')).toBeNull()
+  expect(screen.getByLabelText('Choose a scenario')).toHaveProperty(
+    'value',
+    '1',
+  )
   for (let i = 0; i < 4; i++) finish()
   expect(screen.getByText('Previous run')).toBeTruthy()
   expect(screen.getByLabelText(/What will you try/)).toHaveProperty('value', '')
-  fireEvent.click(screen.getByRole('button', { name: /Clear results/ }))
-  expect(screen.getByLabelText(/Practice scenario/)).toBeTruthy()
+  enter(/Choose a scenario/, '0')
+  expect(screen.getByLabelText(/Choose a scenario/)).toBeTruthy()
   expect(screen.queryByText('Weekly balances')).toBeNull()
 })
 it('shows outstanding final repair costs even when savings cannot cover them', () => {
   render(<LabPage />)
-  enter(/Practice scenario/, '2')
+  enter(/Choose a scenario/, '2')
   enter(/Optional spending/, '39.99')
   enter(/Deposit/, '0.01')
   for (let i = 0; i < 4; i++) finish()

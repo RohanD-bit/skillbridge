@@ -482,28 +482,34 @@ export default function LabPage({
           the next paycheck.
         </p>
       )}
-      {!history.length && (!previous || account) ? (
-        <label className="field-label mt-4">
-          Practice scenario
-          <select
-            className="field"
-            value={scenario}
-            onChange={(e) => {
-              if (account) return account.start(Number(e.target.value))
-              setScenario(Number(e.target.value))
-              setBefore(emptyAnswers())
-              setFields(blank)
-            }}
-          >
-            {scenarios.map((item, i) => (
-              <option key={item.title} value={i}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <p className="mt-3 text-sm">Scenario · {title}</p>
+
+      <label className="field-label mt-4">
+        Choose a scenario
+        <select
+          className="field"
+          value={scenario}
+          onChange={(e) => {
+            if (account) return account.choose(Number(e.target.value))
+            setHistory([])
+            setPrevious(undefined)
+            setAfter(emptyAnswers())
+            setNote('')
+            setScenario(Number(e.target.value))
+            setBefore(emptyAnswers())
+            setFields(blank)
+          }}
+        >
+          {scenarios.map((item, i) => (
+            <option key={item.title} value={i}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      {!account && history.length > 0 && (
+        <p className="text-sm text-muted">
+          Switching scenarios clears this guest run.
+        </p>
       )}
       {(!history.length || run.complete) && (
         <Check
@@ -716,18 +722,6 @@ export default function LabPage({
                   : 'Save reflection'}
             </button>
           )}
-          <button
-            className="mt-5 font-semibold underline"
-            onClick={() => {
-              if (account) return account.start(scenario)
-              setPrevious(undefined)
-              advance([])
-            }}
-          >
-            {account
-              ? 'Choose a new scenario'
-              : 'Clear results and choose a scenario'}
-          </button>
         </section>
       )}
       {history.length > 0 && <Ledger title="Weekly breakdown" run={run} />}

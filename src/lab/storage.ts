@@ -20,6 +20,7 @@ export interface AccountLab {
   previous?: Saved
   busy: boolean
   save: (data: Progress) => void
+  choose: (scenario: number) => void
   start: (scenario: number) => void
 }
 export function fresh(scenario: number): Saved {

@@ -123,3 +123,22 @@ it('rejects invalid saved balances and answers before rendering', () => {
     ]),
   ).toThrow()
 })
+
+it('keeps all eleven scenarios available and resumes saved progress when switching back', async () => {
+  render(page)
+  fireEvent.click(await screen.findByText('Finish week 1'))
+  await screen.findByText('Saved to your account')
+  expect(screen.queryByText('Start a new run')).toBeNull()
+  expect(
+    screen.getByLabelText('Choose a scenario').querySelectorAll('option'),
+  ).toHaveLength(11)
+  fireEvent.change(screen.getByLabelText('Choose a scenario'), {
+    target: { value: '10' },
+  })
+  expect(screen.getByText('Week 1 paycheck')).toBeTruthy()
+  fireEvent.change(screen.getByLabelText('Choose a scenario'), {
+    target: { value: '0' },
+  })
+  expect(screen.getByText('Week 2 paycheck')).toBeTruthy()
+  expect(mock.rpc).toHaveBeenCalledTimes(2)
+})
